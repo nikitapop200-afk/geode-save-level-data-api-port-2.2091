@@ -51,7 +51,7 @@ class $modify(SaveLevelDataApiLEL, LevelEditorLayer) {
 	};
 
 
-	void createObjectsFromSetup(gd::string& p0) {
+	void createObjectsFromSetup(std::string& p0) {
 		LevelEditorLayer::createObjectsFromSetup(p0);
 		if (!m_fields->m_textObjectLoaded) {
 			auto obj = editorLoadTextObject();
