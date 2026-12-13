@@ -182,13 +182,57 @@ class $modify(SaveLevelDataApiLEL, LevelEditorLayer) {
 };
 
 
-class $modify(EditorPauseLayer) {
+class $modify(SaveLevelDataApiEPL, EditorPauseLayer) {
 	static void onModify(auto& self) {
-		// last before original
+#ifdef GEODE_IS_WINDOWS
+		// saveLevel инлайнится на Windows в 2.2091 и не хукается.
+		// Хукаем колбэки кнопок сохранения — они зовут saveLevel внутри.
+		if (!self.setHookPriority("EditorPauseLayer::onSave", 50000)
+			|| !self.setHookPriority("EditorPauseLayer::onSaveAndPlay", 50000)
+			|| !self.setHookPriority("EditorPauseLayer::onSaveAndExit", 50000)) {
+			log::warn("Failed to set hook priority");
+		}
+#else
 		if (!self.setHookPriority("EditorPauseLayer::saveLevel", 50000)) {
 			log::warn("Failed to set hook priority");
 		}
+#endif
 	}
+
+#ifdef GEODE_IS_WINDOWS
+	void onSave(cocos2d::CCObject* sender) {
+		auto obj = reinterpret_cast<SaveLevelDataApiLEL*>(m_editorLayer)->writeTextObject();
+		EditorPauseLayer::onSave(sender);
+		if (obj && !Mod::get()->getSettingValue<bool>("debug-mode")) {
+			m_editorLayer->removeObject(obj, true);
+		}
+	}
+
+	void onSaveAndPlay(cocos2d::CCObject* sender) {
+		auto obj = reinterpret_cast<SaveLevelDataApiLEL*>(m_editorLayer)->writeTextObject();
+		EditorPauseLayer::onSaveAndPlay(sender);
+		if (obj && !Mod::get()->getSettingValue<bool>("debug-mode")) {
+			m_editorLayer->removeObject(obj, true);
+		}
+	}
+
+	void onSaveAndExit(cocos2d::CCObject* sender) {
+		auto obj = reinterpret_cast<SaveLevelDataApiLEL*>(m_editorLayer)->writeTextObject();
+		EditorPauseLayer::onSaveAndExit(sender);
+		if (obj && !Mod::get()->getSettingValue<bool>("debug-mode")) {
+			m_editorLayer->removeObject(obj, true);
+		}
+	}
+#else
+	void saveLevel() {
+		auto obj = reinterpret_cast<SaveLevelDataApiLEL*>(m_editorLayer)->writeTextObject();
+		EditorPauseLayer::saveLevel();
+		if (obj && !Mod::get()->getSettingValue<bool>("debug-mode")) {
+			m_editorLayer->removeObject(obj, true);
+		}
+	}
+#endif
+};
 	void saveLevel() {
 		auto obj = reinterpret_cast<SaveLevelDataApiLEL*>(m_editorLayer)->writeTextObject();
 		EditorPauseLayer::saveLevel();
