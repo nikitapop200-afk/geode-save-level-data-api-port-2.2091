@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include "../include/SaveLevelDataApi.hpp"
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
 #include <matjson.hpp>
 
 #include <Geode/modify/GJGameLevel.hpp>
